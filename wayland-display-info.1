@@ -1,4 +1,4 @@
-.TH WAYLAND-DISPLAY-INFO 1 "April 2026" "1.0.6" "User Commands"
+.TH WAYLAND-DISPLAY-INFO 1 "November 2026" "1.0.10" "User Commands"
 .SH NAME
 wayland-display-info \- monitor Wayland outputs and write /var/cache/wayland-display-info/display-info
 .SH SYNOPSIS
@@ -38,8 +38,11 @@ Each output line has the format:
 \fBOUTPUT_NAME DPI WIDTH_PX HEIGHT_PX\fR
 
 .PP
-The file is updated whenever monitors are hot-plugged or display parameters
-change.
+The file gets updated whenever monitors are hot-plugged or display parameters
+are modified, but solely when its new content differs from what the daemon last
+wrote; in all other cases, it is left untouched, and programs watching it see no
+event. The first write following the daemon’s start always replaces the file,
+even if it already contains identical content.
 .SH FILES
 .I /var/cache/wayland-display-info/display-info
 .SH SEE ALSO

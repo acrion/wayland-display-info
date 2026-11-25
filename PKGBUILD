@@ -1,7 +1,7 @@
 # Maintainer: Stefan Zipproth <s.zipproth@acrion.ch>
 
 pkgname=wayland-display-info
-pkgver=1.0.9
+pkgver=1.0.10
 pkgrel=1
 pkgdesc="Daemon that keeps /var/cache/wayland-display-info/display-info up to date using wlr-output-management"
 arch=('any')
@@ -15,6 +15,8 @@ source=(
     "wayland-display-info.cpp"
     "display-metrics.hpp"
     "display-metrics.test.cpp"
+    "display-info-file.hpp"
+    "display-info-file.test.cpp"
     "generate-protocol-stubs.sh"
     "build.sh"
     "test.sh"
@@ -29,6 +31,8 @@ sha256sums=(
     'SKIP' # wayland-display-info.cpp
     'SKIP' # display-metrics.hpp
     'SKIP' # display-metrics.test.cpp
+    'SKIP' # display-info-file.hpp
+    'SKIP' # display-info-file.test.cpp
     'SKIP' # generate-protocol-stubs.sh
     'SKIP' # build.sh
     'SKIP' # test.sh
