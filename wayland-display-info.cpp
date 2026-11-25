@@ -41,6 +41,7 @@
 #include <thread>
 #include <vector>
 
+#include "display-info-file.hpp"
 #include "display-metrics.hpp"
 
 extern "C" {
@@ -70,8 +71,12 @@ static std::map<zwlr_output_head_v1 *, HeadData> g_heads;
 static std::map<zwlr_output_mode_v1 *, ModeInfo> g_modes;
 
 // Outputs omitted from display-info for their physical size, by name.
-// Every hotplug event rewrites the file, so each name is logged only once.
+// Each hotplug event recomputes the file's content, so every name is logged only once.
 static std::set<std::string> g_reported_without_dpi;
+
+// Lives as long as the process: after reestablishing the connection to the
+// compositor, display-info is replaced solely when its content differs.
+static DisplayInfoFile g_display_info(kCachePath, kTmpPath);
 
 static wl_registry *g_registry                              = nullptr;
 static uint32_t g_manager_name                              = 0;
@@ -187,10 +192,6 @@ static const wl_registry_listener kRegistryL = {registry_global, registry_global
 
 /* --------------------- ATOMIC FILE WRITER --------------------- */
 static void write_display_info() {
-    namespace fs = std::filesystem;
-    std::ofstream f(kTmpPath, std::ios::trunc);
-    if (!f) { std::perror("tmp"); return; }
-
     struct OutputEntry {
         double diag_mm;
         std::string line;
@@ -229,13 +230,12 @@ static void write_display_info() {
         return a.diag_mm > b.diag_mm;
     });
 
+    std::string content;
     for (const auto &entry : entries) {
-        f << entry.line;
+        content += entry.line;
     }
 
-    f.close();
-    std::error_code ec; std::filesystem::rename(kTmpPath, kCachePath, ec);
-    if (ec) std::perror("rename");
+    g_display_info.update(content);
 }
 
 /* ------------------ SOCKET SCAN HELPERS ------------------ */
